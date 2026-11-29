@@ -15,7 +15,7 @@ fi
 # Install APT packages.
 if ! command -v direnv >/dev/null 2>&1; then
   apt-get update
-  apt-get install -y direnv jq nano npm ripgrep
+  apt-get install -y direnv imagemagick jq nano npm ripgrep
 fi
 
 # Enable direnv in Bash shells and silence its startup log lines.

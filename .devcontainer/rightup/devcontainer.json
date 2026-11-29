@@ -1,0 +1,12 @@
+{
+    "name": "The Rightup",
+    "dockerComposeFile": "docker-compose.yml",
+    "service": "app",
+    "workspaceFolder": "/var/www/html",
+    "shutdownAction": "stopCompose",
+	"forwardPorts": [
+		80
+	],
+    "postAttachCommand": ".devpanel/init.sh",
+    "remoteUser": "www"
+}

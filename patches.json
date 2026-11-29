@@ -27,9 +27,6 @@
                 }
             }
         ],
-        "drupal/healthcare": {
-            "#3611916: Canvas no longer accepts JSON strings as inputs": "https://git.drupalcode.org/project/healthcare/-/commit/afda9757201007993987cab4f11872ba7191b551.patch"
-        },
         "drupal/pulse": {
             "#3633693: Canvas no longer accepts JSON strings as component inputs": "https://git.drupalcode.org/project/pulse/-/commit/40fec88765e21ee684a5007b3de87510feea06b0.patch"
         }
