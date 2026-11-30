@@ -28,6 +28,10 @@ Files in the `.devpanel` directory control DevPanel deployment for this app.
 - [`Dockerfile`](Dockerfile): Provides the `COMPOSER_HOME` variable required by
   the Drupal Automatic Updates web UI.
 
+Set `DRUPALFORGE_MAX_ATTEMPTS` to limit the installation and AI recipe loops
+to that many total attempts in every environment. The default is `2`; set it to
+`0` for unlimited attempts.
+
 
 ## Git integration
 

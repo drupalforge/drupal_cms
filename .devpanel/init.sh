@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+
+: "${DRUPALFORGE_MAX_ATTEMPTS:=2}"
+
 export PATH="$APP_ROOT/vendor/bin:$PATH"
 if [ -n "${DEBUG_SCRIPT:-}" ]; then
   set -x
@@ -62,16 +65,23 @@ echo
 if [ -z "$(drush status --field=db-status)" ]; then
   if [ -n "${DRUPAL_CMS_SITE_TEMPLATE:-}" ]; then
     echo "Install Drupal with site template: $DRUPAL_CMS_SITE_TEMPLATE."
-    if [ -z "${DRUPALFORGE_DEVCONTAINER:-}" ] && [ "${IS_DDEV_PROJECT:-}" != "true" ]; then
-      time drush -n si drupal_cms_installer "installer_site_template_form.add_ons=$DRUPAL_CMS_SITE_TEMPLATE"
-    else
-      until time drush -n si drupal_cms_installer "installer_site_template_form.add_ons=$DRUPAL_CMS_SITE_TEMPLATE"; do
-        :
-      done
-    fi
+    attempts=0
+    until time drush -n si drupal_cms_installer "installer_site_template_form.add_ons=$DRUPAL_CMS_SITE_TEMPLATE"; do
+      attempts=$((attempts + 1))
+      if ! [ "$DRUPALFORGE_MAX_ATTEMPTS" -eq 0 ] && ! [ "$attempts" -lt "$DRUPALFORGE_MAX_ATTEMPTS" ]; then
+        echo "Site template installation did not complete after $attempts attempts." >&2
+        exit 1
+      fi
+    done
   else
     echo 'Install Drupal base system.'
+    attempts=0
     until [ "$(drush sget install_task 2> /dev/null)" = 'install_configure_form' ]; do
+      if ! [ "$DRUPALFORGE_MAX_ATTEMPTS" -eq 0 ] && ! [ "$attempts" -lt "$DRUPALFORGE_MAX_ATTEMPTS" ]; then
+        echo "Base installation did not complete after $attempts attempts." >&2
+        exit 1
+      fi
+      attempts=$((attempts + 1))
       time .devpanel/install
     done
   fi

@@ -15,6 +15,8 @@
 # For GNU Affero General Public License see <https://www.gnu.org/licenses/>.
 # ----------------------------------------------------------------------
 
+: "${DRUPALFORGE_MAX_ATTEMPTS:=2}"
+
 export PATH="$APP_ROOT/vendor/bin:$PATH"
 cd $APP_ROOT
 
@@ -34,14 +36,14 @@ if [ -z "$(drush status --field=db-status)" ]; then
   else
     recipe_command=(--include=.devpanel/drush -q drupalforge:recipe)
   fi
-  # Outside DDEV/dev container, fail immediately on the first recipe error.
-  if [ -z "${DRUPALFORGE_DEVCONTAINER:-}" ] && [ "${IS_DDEV_PROJECT:-}" != "true" ]; then
-    drush "${recipe_command[@]}" ../recipes/drupal_cms_ai -i drupal_cms_ai.provider=amazeeai || exit $?
-  else
-    until drush "${recipe_command[@]}" ../recipes/drupal_cms_ai -i drupal_cms_ai.provider=amazeeai; do
-      :
-    done
-  fi
+  attempts=0
+  until drush "${recipe_command[@]}" ../recipes/drupal_cms_ai -i drupal_cms_ai.provider=amazeeai; do
+    attempts=$((attempts + 1))
+    if ! [ "$DRUPALFORGE_MAX_ATTEMPTS" -eq 0 ] && ! [ "$attempts" -lt "$DRUPALFORGE_MAX_ATTEMPTS" ]; then
+      echo "AI recipe application did not complete after $attempts attempts." >&2
+      exit 1
+    fi
+  done
   drush -n cset klaro.klaro_app.deepchat status 0
 fi
 
