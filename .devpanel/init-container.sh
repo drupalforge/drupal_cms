@@ -32,19 +32,16 @@ if [ -z "$(drush status --field=db-status)" ]; then
   echo
   echo 'Apply drupal_cms_ai recipe.'
   if [ "$(drush sget install_task 2> /dev/null)" = 'done' ]; then
-    recipe_command=(-q recipe)
-  else
-    recipe_command=(--include=.devpanel/drush -q drupalforge:recipe)
+    attempts=0
+    until drush -q recipe ../recipes/drupal_cms_ai -i drupal_cms_ai.provider=amazeeai; do
+      attempts=$((attempts + 1))
+      if ! [ "$DRUPALFORGE_MAX_ATTEMPTS" -eq 0 ] && ! [ "$attempts" -lt "$DRUPALFORGE_MAX_ATTEMPTS" ]; then
+        echo "AI recipe application did not complete after $attempts attempts." >&2
+        break
+      fi
+    done
+    drush -n cset klaro.klaro_app.deepchat status 0
   fi
-  attempts=0
-  until drush "${recipe_command[@]}" ../recipes/drupal_cms_ai -i drupal_cms_ai.provider=amazeeai; do
-    attempts=$((attempts + 1))
-    if ! [ "$DRUPALFORGE_MAX_ATTEMPTS" -eq 0 ] && ! [ "$attempts" -lt "$DRUPALFORGE_MAX_ATTEMPTS" ]; then
-      echo "AI recipe application did not complete after $attempts attempts." >&2
-      exit 1
-    fi
-  done
-  drush -n cset klaro.klaro_app.deepchat status 0
 fi
 
 if [[ -n "${DB_SYNC_VOL:-}" ]]; then

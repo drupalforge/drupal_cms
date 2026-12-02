@@ -7,6 +7,5 @@
 	"forwardPorts": [
 		80
 	],
-    "postAttachCommand": ".devpanel/init.sh",
     "remoteUser": "www"
 }
