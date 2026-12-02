@@ -249,6 +249,7 @@ composer config repositories.codemirror '{
 composer require -n --no-update \
     codemirror/codemirror \
     cweagans/composer-patches \
+    drupal/automatic_updates \
     drupal/drupal_cms_ai \
     jquery/image-picker \
     jquery/inputmask \
