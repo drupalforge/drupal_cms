@@ -47,18 +47,25 @@ if [ -z "$(drush status --field=db-status)" ]; then
   drush -n cset klaro.klaro_app.deepchat status 0
 fi
 
-if [[ -n "$DB_SYNC_VOL" ]]; then
+if [[ -n "${DB_SYNC_VOL:-}" ]]; then
   if [[ ! -f "../build/.devpanel/init-container.sh" ]]; then
+    sudo rm -rf ../build/lost+found
     php web/modules/contrib/automatic_updates/auto-update
     echo 'Sync volume...'
-    if [[ -n "$DRUPALFORGE_DEVCONTAINER" ]]; then
+    if [[ -n "${DRUPALFORGE_DEVCONTAINER:-}" ]]; then
       # Preserve source permissions, but ensure rsync-created directories remain
       # user-writable so it can continue copying nested files on fresh volumes.
       sudo rsync -a --chmod=Du+w --ignore-existing --exclude .git --exclude .devpanel/dumps ./ ../build
     else
-      sudo rsync -av --delete --delete-excluded --exclude .devpanel/dumps ./ ../build
+      sudo rsync -a --delete --ignore-existing --exclude .devpanel/dumps ./ ../build
+      git -C ../build fetch --unshallow
     fi
   fi
+
+  #== Fix ownership for strict permissions.
+  echo
+  echo 'Fix ownership for strict permissions.'
+  sudo chown -R ${APACHE_RUN_USER:=www-data}:${APACHE_RUN_GROUP:=www-data} ../build/web/sites/default/files ../build/private ../build/config/sync
 fi
 
 echo 'Run cron.'
@@ -70,8 +77,3 @@ if [ "$(drush sget install_task 2> /dev/null)" = 'done' ]; then
   .devpanel/warm
   .devpanel/warm /user/login
 fi
-
-#== Fix ownership for strict permissions.
-echo
-echo 'Fix ownership for strict permissions.'
-sudo chown -R ${APACHE_RUN_USER:=www-data} web/sites/default/files private config/sync
