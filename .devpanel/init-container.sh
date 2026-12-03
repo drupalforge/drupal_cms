@@ -40,6 +40,7 @@ if [ -z "$(drush status --field=db-status)" ]; then
         break
       fi
     done
+    drush cdel klaro.klaro_app.deepchat status
   fi
 fi
 
