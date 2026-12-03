@@ -5,6 +5,7 @@
  * DevPanel Drupal settings overrides.
  */
 
+use Drupal\Core\Installer\InstallerKernel;
 use Symfony\Component\HttpFoundation\Request;
 
 $databases['default']['default']['database'] = getenv('DB_NAME');
@@ -29,6 +30,17 @@ $settings['testing_package_manager'] = TRUE;
 
 if (PHP_SAPI === 'cli' && (get_included_files()[0] ?? '') === __DIR__ . '/warm') {
   $settings['container_yamls'][] = __DIR__ . '/warm.services.yml';
+}
+
+// Add the Drupal CMS AI recipe to the installer for web requests.
+if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg' && InstallerKernel::installationAttempted()) {
+  // Include the subscriber that queues AI after the selected site template.
+  require_once __DIR__ . '/installer/src/RecipeSubscriber.php';
+  // Include the decorator that registers a task to resume interrupted AI setup.
+  require_once __DIR__ . '/installer/src/ModuleHandler.php';
+  // Add the service definitions; their classes are included above because they
+  // are not autoloaded.
+  $settings['container_yamls'][] = __DIR__ . '/installer/services.yml';
 }
 
 // When running in a development container, trust reverse proxy headers.

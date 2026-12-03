@@ -29,9 +29,19 @@ Files in the `.devpanel` directory control DevPanel deployment for this app.
   the Drupal Automatic Updates web UI.
 
 Set `DRUPALFORGE_MAX_ATTEMPTS` to limit the installation and AI recipe loops
-to that many total attempts in every environment. The default is `2`; set it to
-`0` for unlimited attempts.
+to that many total attempts. The default is `2`; set it to `0` for unlimited
+attempts.
 
+During web installation, the selected site template queues the AI recipe after
+the template is applied. The installer tracks the recipe's batch operations.
+To resume an interrupted batch, this integration implements
+`hook_install_tasks()` if the profile does not already implement it. Automatic
+recovery is not provided if the profile implements its own hook or an
+object-oriented task implementation that bypasses the hook. Command-line
+installations are unaffected.
+
+To apply a recipe with installer operation tracking from the project root, use
+`drush --include=.devpanel/installer/src drupalforge:recipe <recipe-path>`.
 
 ## Git integration
 

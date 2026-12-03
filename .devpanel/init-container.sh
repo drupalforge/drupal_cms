@@ -28,10 +28,10 @@ if [ -z "$(drush status --field=db-status)" ]; then
     gzip .devpanel/dumps/db.sql
   fi
 
-  # We apply the AI recipe here to give every container its own key.
-  echo
-  echo 'Apply drupal_cms_ai recipe.'
   if [ "$(drush sget install_task 2> /dev/null)" = 'done' ]; then
+    # We apply the AI recipe here to give every container its own key.
+    echo
+    echo 'Apply drupal_cms_ai recipe.'
     attempts=0
     until drush -q recipe ../recipes/drupal_cms_ai -i drupal_cms_ai.provider=amazeeai; do
       attempts=$((attempts + 1))
@@ -40,7 +40,6 @@ if [ -z "$(drush status --field=db-status)" ]; then
         break
       fi
     done
-    drush -n cset klaro.klaro_app.deepchat status 0
   fi
 fi
 

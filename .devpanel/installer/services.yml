@@ -1,0 +1,9 @@
+services:
+  drupalforge.installer_module_handler:
+    class: DrupalForge\Installer\ModuleHandler
+    decorates: module_handler
+    arguments: ['@drupalforge.installer_module_handler.inner', '%app.root%']
+  drupalforge.recipe_subscriber:
+    class: DrupalForge\Installer\RecipeSubscriber
+    tags:
+      - { name: event_subscriber }

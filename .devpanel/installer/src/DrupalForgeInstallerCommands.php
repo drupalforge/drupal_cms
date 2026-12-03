@@ -1,6 +1,6 @@
 <?php
 
-namespace Drush\Commands;
+namespace Drush;
 
 use Drupal\Core\Recipe\ConsoleInputCollector;
 use Drupal\Core\Recipe\Recipe;
@@ -10,6 +10,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Drupal\drupal_cms_installer\OperationTracker;
 use Drush\Attributes as CLI;
 use Drush\Boot\DrupalBootLevels;
+use Drush\Commands\DrushCommands;
 
 /**
  * Drush commands used during installation.
