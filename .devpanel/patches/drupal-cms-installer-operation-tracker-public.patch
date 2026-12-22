@@ -1,0 +1,10 @@
+diff --git a/drupal_cms_installer/drupal_cms_installer.services.yml b/drupal_cms_installer/drupal_cms_installer.services.yml
+--- a/drupal_cms_installer/drupal_cms_installer.services.yml
++++ b/drupal_cms_installer/drupal_cms_installer.services.yml
+@@ -4,4 +4,5 @@ services:
+   Drupal\drupal_cms_installer\Silencer:
+     public: false
+     decorates: messenger
+-  Drupal\drupal_cms_installer\OperationTracker: ~
++  Drupal\drupal_cms_installer\OperationTracker:
++    public: true

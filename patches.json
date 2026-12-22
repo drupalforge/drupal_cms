@@ -25,6 +25,11 @@
                         "args": "-c \"git -C %3$s init >/dev/null 2>&1 && git -C %3$s apply --verbose -p%2$s --exclude=tests/* %4$s; rc=$?; rm -rf %3$s/.git; exit $rc\""
                     }
                 }
+            },
+            {
+                "description": "Expose OperationTracker for installer calls",
+                "url": ".devpanel/patches/drupal-cms-installer-operation-tracker-public.patch",
+                "depth": 2
             }
         ],
         "drupal/pulse": {
