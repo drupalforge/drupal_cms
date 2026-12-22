@@ -7,3 +7,6 @@ services:
     class: DrupalForge\Installer\RecipeSubscriber
     tags:
       - { name: event_subscriber }
+  Drupal\drupal_cms_installer\OperationTracker:
+    autowire: true
+    public: true
